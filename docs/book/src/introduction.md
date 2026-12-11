@@ -53,7 +53,7 @@ single Argo Workflows DAG:
 - [kubernetes-replicator](https://artifacthub.io/packages/helm/kubernetes-replicator/kubernetes-replicator)
 - [metrics-server](https://artifacthub.io/packages/helm/metrics-server/metrics-server)
 - [Prometheus](https://artifacthub.io/packages/helm/prometheus-community/prometheus)
-- [Grafana](https://artifacthub.io/packages/helm/grafana/grafana)
+- [Grafana](https://grafana-community.github.io/helm-charts/)
 - [OpenTelemetry Collector](https://artifacthub.io/packages/helm/opentelemetry-helm/opentelemetry-collector)
 - [Kiali](https://artifacthub.io/packages/helm/kiali/kiali-operator)
 - [Istio](https://artifacthub.io/packages/helm/istio-official/base): `base`,

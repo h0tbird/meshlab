@@ -73,12 +73,12 @@ cleanup() {
 #------------------------------------------------------------------------------
 
 kind-network() {
-  docker network ls | grep -q ' kind ' || docker network create kind
+  docker network ls | grep ' kind ' >/dev/null || docker network create kind
 }; SECTIONS+=( kind-network )
 
 cloud-provider-kind() {
   blue "───[ cloud-provider-kind ]──────────────────────────────────────────────"
-  docker ps --format '{{.Names}}' | grep -q '^kindccm$' || \
+  docker ps --format '{{.Names}}' | grep -x kindccm >/dev/null || \
   docker run --rm -d \
     --name kindccm \
     --network kind \
@@ -122,7 +122,7 @@ pull-through-cache() {
 
   # Create the blob store volume and run zot
   docker volume create "${volume}" >/dev/null
-  docker ps --format '{{.Names}}' | grep -qx "${ZOT_HOST}" || \
+  docker ps --format '{{.Names}}' | grep -x "${ZOT_HOST}" >/dev/null || \
   docker run --rm -d \
     --name "${ZOT_HOST}" \
     --network kind \
@@ -170,7 +170,7 @@ create-clusters() {
 
   # Create the clusters
   for cluster in $(all_clusters); do (
-    kind get clusters 2>/dev/null | grep -qx "${cluster}" || {
+    kind get clusters 2>/dev/null | grep -x "${cluster}" >/dev/null || {
       kind --kubeconfig ~/.kube/config.host create cluster --name "${cluster}" --config ".tmp/kind-${cluster}.yaml" -q
     }
   ) & done; join
@@ -452,7 +452,7 @@ register-argocd-clusters() {
     for cluster in $(clusters); do
       local cell
       cell=${CELL_OF[${cluster}]}
-      argocd cluster list | grep -q "${cluster}" || \
+      argocd cluster list | grep "${cluster}" >/dev/null || \
       argocd cluster add -y "kind-${cluster}" \
         --kubeconfig ~/.kube/config.in-cluster \
         --name "${cluster}" \
@@ -635,7 +635,7 @@ bootstrap-dag() {
   fi
 
   # Create the bootstrap workflow
-  argo --context "kind-${MNGR}" list -n argocd | grep -q bootstrap || \
+  argo --context "kind-${MNGR}" list -n argocd | grep bootstrap >/dev/null || \
   argo --context "kind-${MNGR}" submit -n argocd -w - <<- EOF
 	apiVersion: argoproj.io/v1alpha1
 	kind: Workflow

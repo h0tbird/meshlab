@@ -100,6 +100,16 @@ spec:
                     - key: k8s.cluster.name
                       value: {{`'{{name}}'`}}
                       action: upsert
+                    # Preserve the semantic-convention attributes while adding aliases for Kiali.
+                    - key: namespace
+                      from_attribute: k8s.namespace.name
+                      action: upsert
+                    - key: pod
+                      from_attribute: k8s.pod.name
+                      action: upsert
+                    - key: container
+                      from_attribute: k8s.container.name
+                      action: upsert
               exporters:
                 prometheusremotewrite:
                   endpoint: http://prometheus.demo.lab/api/v1/write

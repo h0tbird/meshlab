@@ -37,7 +37,7 @@ COMPONENT_VERSION='X.Y.Z'  # https://artifacthub.io/packages/helm/...
 | `ARGOCD_CHART_VERSION` | Argo CD | https://artifacthub.io/packages/helm/argo-cd-oci/argo-cd |
 | `ARGOWF_CHART_VERSION` | Argo Workflows | https://artifacthub.io/packages/helm/argo/argo-workflows |
 | `PROMETHEUS_CHART_VERSION` | Prometheus | https://artifacthub.io/packages/helm/prometheus-community/prometheus |
-| `GRAFANA_CHART_VERSION` | Grafana | https://artifacthub.io/packages/helm/grafana/grafana |
+| `GRAFANA_CHART_VERSION` | Grafana | https://grafana-community.github.io/helm-charts/index.yaml |
 | `OTEL_COLLECTOR_CHART_VERSION` | OpenTelemetry Collector | https://artifacthub.io/packages/helm/opentelemetry-helm/opentelemetry-collector |
 | `VAULT_CHART_VERSION` | Vault | https://artifacthub.io/packages/helm/hashicorp/vault |
 | `CERT_MANAGER_CHART_VERSION` | cert-manager | https://artifacthub.io/packages/helm/cert-manager/cert-manager |
@@ -167,7 +167,7 @@ echo "k8s-gateway:           $(curl -sL https://k8s-gateway.github.io/k8s_gatewa
 echo "argo-cd:               $(curl -sL https://argoproj.github.io/argo-helm/index.yaml                    | yq ".entries.\"argo-cd\" | $f")"
 echo "argo-workflows:        $(curl -sL https://argoproj.github.io/argo-helm/index.yaml                    | yq ".entries.\"argo-workflows\" | $f")"
 echo "prometheus:            $(curl -sL https://prometheus-community.github.io/helm-charts/index.yaml      | yq ".entries.prometheus | $f")"
-echo "grafana:               $(curl -sL https://grafana.github.io/helm-charts/index.yaml                   | yq ".entries.grafana | $f")"
+echo "grafana:               $(curl -sL https://grafana-community.github.io/helm-charts/index.yaml         | yq ".entries.grafana | $f")"
 echo "otel-collector:        $(curl -sL https://open-telemetry.github.io/opentelemetry-helm-charts/index.yaml | yq ".entries.\"opentelemetry-collector\" | $f")"
 echo "vault:                 $(curl -sL https://helm.releases.hashicorp.com/index.yaml                     | yq ".entries.vault | $f")"
 echo "cert-manager:          $(curl -sL https://charts.jetstack.io/index.yaml                              | yq ".entries.\"cert-manager\" | $f")"
@@ -205,7 +205,7 @@ echo "go: $(curl -sL 'https://go.dev/dl/?mode=json' | yq -p json '.[0].version')
 
 Example:
 ```bash
-GRAFANA_CHART_VERSION='10.6.0'                # https://artifacthub.io/packages/helm/grafana/grafana
+GRAFANA_CHART_VERSION='15.0.0'                # https://grafana-community.github.io/helm-charts/
 ```
 
 ### For `.devcontainer/Dockerfile`:

@@ -22,7 +22,7 @@ spec:
     inputs:
       parameters:
       - name: argocd-version
-        value: v3.6.1
+        value: v3.6.6
       - name: application-name
         value: ""
       - name: revision

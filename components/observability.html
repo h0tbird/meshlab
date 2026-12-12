@@ -36,7 +36,7 @@
             const path_to_root = "../";
             const default_light_theme = "latte";
             const default_dark_theme = "mocha";
-            window.path_to_searchindex_js = "../searchindex-f7ab4875.js";
+            window.path_to_searchindex_js = "../searchindex-cf2ec827.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-f1907180.js"></script>
@@ -213,7 +213,10 @@ collects cluster-level metrics through the <code>k8sclusterreceiver</code> prese
 <code>http://prometheus.demo.lab/api/v1/write</code> (resolved via
 <a href="./coredns.html">CoreDNS + k8s_gateway</a>), and a <code>resource</code> processor stamps every
 series with the <code>k8s.cluster.name</code> label — which is what makes the multi-cluster
-dashboards possible.</p>
+dashboards possible. The node collector also preserves the Kubernetes semantic
+convention labels (<code>k8s_namespace_name</code>, <code>k8s_pod_name</code>, and
+<code>k8s_container_name</code>) while adding <code>namespace</code>, <code>pod</code>, and <code>container</code> aliases
+for Kiali’s built-in Envoy memory diagnostic.</p>
 <p>Because the scrape configuration lives in the collectors, Prometheus itself
 ships with an almost empty <code>scrape_configs</code>. That is expected, not a
 misconfiguration.</p>

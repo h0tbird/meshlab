@@ -28,7 +28,10 @@ Both remote-write to the manager's Prometheus at
 `http://prometheus.demo.lab/api/v1/write` (resolved via
 [CoreDNS + k8s_gateway](./coredns.md)), and a `resource` processor stamps every
 series with the `k8s.cluster.name` label — which is what makes the multi-cluster
-dashboards possible.
+dashboards possible. The node collector also preserves the Kubernetes semantic
+convention labels (`k8s_namespace_name`, `k8s_pod_name`, and
+`k8s_container_name`) while adding `namespace`, `pod`, and `container` aliases
+for Kiali's built-in Envoy memory diagnostic.
 
 Because the scrape configuration lives in the collectors, Prometheus itself
 ships with an almost empty `scrape_configs`. That is expected, not a

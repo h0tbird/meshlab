@@ -611,8 +611,13 @@ kiali-secrets() {
 bootstrap-dag() {
   blue "───[ Bootstrap DAG ]────────────────────────────────────────────────────"
 
-  # Install Argo WorkflowTemplates
-  helm template ./charts/wftemplates | k0 -n argocd apply -f -
+  # Render and apply the reusable WorkflowTemplates, then inline their
+  # templates into the bootstrap Workflow. Argo's templateRef validator makes
+  # a server request for every reference, adding several seconds to the DAG.
+  helm template ./charts/wftemplates > .tmp/wftemplates.yaml
+  k0 -n argocd apply -f .tmp/wftemplates.yaml
+  yq eval-all '[select(.kind == "WorkflowTemplate") | .spec.templates[]]' \
+    .tmp/wftemplates.yaml > .tmp/workflow-templates.yaml
 
   # Create a secret with ArgoCD credentials
   k0 create secret generic argocd-credentials \
@@ -634,9 +639,7 @@ bootstrap-dag() {
     ewgw_task=$(cat <<- 'EOF'
 	      - name: istio-ewgw
 	        dependencies: [istio-istiod]
-	        templateRef:
-	          name: argocd-sync-and-wait
-	          template: argocd-sync-and-wait
+	        template: argocd-sync-and-wait
 	        arguments:
 	          parameters:
 	          - name: selectors
@@ -652,9 +655,7 @@ bootstrap-dag() {
     ztunnel_task=$(cat <<- 'EOF'
 	      - name: istio-ztunnel
 	        dependencies: [istio-istiod]
-	        templateRef:
-	          name: argocd-sync-and-wait
-	          template: argocd-sync-and-wait
+	        template: argocd-sync-and-wait
 	        arguments:
 	          parameters:
 	          - name: selectors
@@ -664,8 +665,8 @@ bootstrap-dag() {
   fi
 
   # Create the bootstrap workflow
-  argo --context "kind-${MNGR}" list -n argocd | grep bootstrap >/dev/null || \
-  argo --context "kind-${MNGR}" submit -n argocd -w - <<- EOF
+  argo --context "kind-${MNGR}" list -n argocd | grep bootstrap >/dev/null || {
+  cat > .tmp/bootstrap-workflow.yaml <<- EOF
 	apiVersion: argoproj.io/v1alpha1
 	kind: Workflow
 	metadata:
@@ -678,68 +679,52 @@ bootstrap-dag() {
 	    dag:
 	      tasks:
 	      - name: prometheus
-	        templateRef:
-	          name: argocd-sync-and-wait
-	          template: argocd-sync-and-wait
+	        template: argocd-sync-and-wait
 	        arguments:
 	          parameters:
 	          - name: selectors
 	            value: name=prometheus
 	      - name: grafana
 	        dependencies: [prometheus]
-	        templateRef:
-	          name: argocd-sync-and-wait
-	          template: argocd-sync-and-wait
+	        template: argocd-sync-and-wait
 	        arguments:
 	          parameters:
 	          - name: selectors
 	            value: name=grafana
 	      - name: otelco-node
 	        dependencies: [prometheus]
-	        templateRef:
-	          name: argocd-sync-and-wait
-	          template: argocd-sync-and-wait
+	        template: argocd-sync-and-wait
 	        arguments:
 	          parameters:
 	          - name: selectors
 	            value: name=otelco-node
 	      - name: otelco-cluster
 	        dependencies: [prometheus]
-	        templateRef:
-	          name: argocd-sync-and-wait
-	          template: argocd-sync-and-wait
+	        template: argocd-sync-and-wait
 	        arguments:
 	          parameters:
 	          - name: selectors
 	            value: name=otelco-cluster
 	      - name: vault
-	        templateRef:
-	          name: argocd-sync-and-wait
-	          template: argocd-sync-and-wait
+	        template: argocd-sync-and-wait
 	        arguments:
 	          parameters:
 	          - name: selectors
 	            value: name=vault
 	      - name: cert-manager
-	        templateRef:
-	          name: argocd-sync-and-wait
-	          template: argocd-sync-and-wait
+	        template: argocd-sync-and-wait
 	        arguments:
 	          parameters:
 	          - name: selectors
 	            value: name=cert-manager
 	      - name: kubernetes-replicator
-	        templateRef:
-	          name: argocd-sync-and-wait
-	          template: argocd-sync-and-wait
+	        template: argocd-sync-and-wait
 	        arguments:
 	          parameters:
 	          - name: selectors
 	            value: name=kubernetes-replicator
 	      - name: metrics-server
-	        templateRef:
-	          name: argocd-sync-and-wait
-	          template: argocd-sync-and-wait
+	        template: argocd-sync-and-wait
 	        arguments:
 	          parameters:
 	          - name: selectors
@@ -751,40 +736,30 @@ bootstrap-dag() {
 	      # start once the vault sync had finished. As a root it overlaps the
 	      # install and lands with vault-0 instead of ~8s after it.
 	      - name: populate-vault
-	        templateRef:
-	          name: populate-vault
-	          template: populate-vault
+	        template: populate-vault
 	      - name: istio-issuers
 	        dependencies: [populate-vault, cert-manager]
-	        templateRef:
-	          name: argocd-sync-and-wait
-	          template: argocd-sync-and-wait
+	        template: argocd-sync-and-wait
 	        arguments:
 	          parameters:
 	          - name: selectors
 	            value: name=istio-issuers
 	      - name: istio-base
-	        templateRef:
-	          name: argocd-sync-and-wait
-	          template: argocd-sync-and-wait
+	        template: argocd-sync-and-wait
 	        arguments:
 	          parameters:
 	          - name: selectors
 	            value: name=istio-base
 	      - name: istio-cni
 	        dependencies: [istio-base]
-	        templateRef:
-	          name: argocd-sync-and-wait
-	          template: argocd-sync-and-wait
+	        template: argocd-sync-and-wait
 	        arguments:
 	          parameters:
 	          - name: selectors
 	            value: name=istio-cni
 	      - name: istio-istiod
 	        dependencies: [istio-base, istio-issuers]
-	        templateRef:
-	          name: argocd-sync-and-wait
-	          template: argocd-sync-and-wait
+	        template: argocd-sync-and-wait
 	        arguments:
 	          parameters:
 	          - name: selectors
@@ -795,18 +770,14 @@ bootstrap-dag() {
 	      # task (~45s, mostly the operator's startup probe delay); the chart now
 	      # exposes those probe timings and we override them in charts/kiali.
 	      - name: kiali-operator
-	        templateRef:
-	          name: argocd-sync-and-wait
-	          template: argocd-sync-and-wait
+	        template: argocd-sync-and-wait
 	        arguments:
 	          parameters:
 	          - name: selectors
 	            value: name=kiali-operator
 	      - name: istio-nsgw
 	        dependencies: [istio-istiod]
-	        templateRef:
-	          name: argocd-sync-and-wait
-	          template: argocd-sync-and-wait
+	        template: argocd-sync-and-wait
 	        arguments:
 	          parameters:
 	          - name: selectors
@@ -814,6 +785,11 @@ bootstrap-dag() {
 	${ztunnel_task}
 	${ewgw_task}
 	EOF
+  TEMPLATES_FILE=.tmp/workflow-templates.yaml \
+    yq '.spec.templates += load(strenv(TEMPLATES_FILE))' \
+      .tmp/bootstrap-workflow.yaml |
+    argo --context "kind-${MNGR}" submit -n argocd -w -
+  }
 }; SECTIONS+=( bootstrap-dag )
 
 #------------------------------------------------------------------------------

@@ -1,0 +1,105 @@
+---
+apiVersion: argoproj.io/v1alpha1
+kind: WorkflowTemplate
+metadata:
+  name: mesh-core
+  annotations:
+    workflows.argoproj.io/description: >-
+      Syncs the mesh issuer and control plane in order, then syncs the gateways
+      concurrently. A single runner reuses its Argo CD login across all stages.
+    workflows.argoproj.io/tags: argocd istio
+    workflows.argoproj.io/version: '>= 2.9.0'
+spec:
+  entrypoint: mesh-core
+  templates:
+  - name: mesh-core
+    retryStrategy:
+      limit: "2"
+      backoff:
+        duration: "10s"
+        factor: "2"
+    inputs:
+      parameters:
+      - name: network-mode
+        value: multi
+      - name: dataplane-mode
+        value: ambient
+    script:
+      image: quay.io/argoproj/argocd:v3.6.6
+      command: [bash]
+      env:
+        - name: ARGOCD_AUTH_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: argocd-credentials
+              key: token
+              optional: true
+        - name: ARGOCD_USERNAME
+          valueFrom:
+            secretKeyRef:
+              name: argocd-credentials
+              key: username
+              optional: true
+        - name: ARGOCD_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: argocd-credentials
+              key: password
+              optional: true
+        - name: ARGOCD_SERVER
+          value: argocd-server.argocd.svc:443
+      source: |
+        set -eu
+
+        if [[ -z "${ARGOCD_AUTH_TOKEN}" ]] && [[ -z "${ARGOCD_USERNAME}" || -z "${ARGOCD_PASSWORD}" ]]; then
+          echo "Either the ARGOCD_AUTH_TOKEN must be specified, or the ARGOCD_USERNAME/ARGOCD_PASSWORD must be specified."
+          exit 1
+        fi
+
+        if [[ -z "${ARGOCD_AUTH_TOKEN}" ]]; then
+          yes | argocd login "${ARGOCD_SERVER}" --username="${ARGOCD_USERNAME}" --password="${ARGOCD_PASSWORD}"
+        fi
+
+        sync_and_wait() {
+          local selector=$1 attempt
+          for attempt in 1 2 3; do
+            if argocd app sync -l "${selector}" --retry-limit 3 --async; then
+              break
+            fi
+            if (( attempt == 3 )); then
+              echo "Failed to start sync for ${selector} after ${attempt} attempts" >&2
+              return 1
+            fi
+            echo "Sync attempt ${attempt} failed for ${selector}, retrying in 10s..."
+            sleep 10
+          done
+
+          argocd app wait --operation -l "${selector}"
+          argocd app wait --health -l "${selector}"
+        }
+
+        sync_and_wait name=istio-issuers
+        sync_and_wait name=istio-istiod
+
+        selectors=(name=istio-nsgw)
+        if [[ {{`"{{inputs.parameters.network-mode}}"`}} == "multi" ]]; then
+          selectors+=(name=istio-ewgw)
+        fi
+        if [[ {{`"{{inputs.parameters.dataplane-mode}}"`}} == "ambient" ]]; then
+          selectors+=(name=istio-ztunnel)
+        fi
+
+        pids=()
+        for selector in "${selectors[@]}"; do
+          sync_and_wait "${selector}" &
+          pids+=( "$!" )
+        done
+
+        status=0
+        for i in "${!pids[@]}"; do
+          wait "${pids[${i}]}" || {
+            echo "Gateway sync failed: ${selectors[${i}]}" >&2
+            status=1
+          }
+        done
+        exit "${status}"

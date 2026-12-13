@@ -24,6 +24,9 @@ spec:
         helm:
           releaseName: metrics-server
           valuesObject:
+            readinessProbe:
+              initialDelaySeconds: 2
+              periodSeconds: 2
             args:
               # kind kubelets serve metrics with self-signed certs
               - --kubelet-insecure-tls

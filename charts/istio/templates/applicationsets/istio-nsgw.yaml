@@ -41,7 +41,7 @@ spec:
               - name: proxy-tmp
                 mountPath: /tmp
       - repoURL: https://github.com/h0tbird/meshlab.git
-        targetRevision: master
+        targetRevision: HEAD
         path: conf/istio
       destination:
         server: {{`'{{server}}'`}}

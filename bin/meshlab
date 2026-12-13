@@ -173,6 +173,7 @@ create-clusters() {
     kind get clusters 2>/dev/null | grep -x "${cluster}" >/dev/null || {
       kind --kubeconfig ~/.kube/config.host create cluster --name "${cluster}" --config ".tmp/kind-${cluster}.yaml" -q
     }
+    seed-kindnet-cni "${cluster}"
   ) & done; join
 
   # Get and display all the IPs
@@ -181,6 +182,34 @@ create-clusters() {
     echo "${cluster} = ${IP[${cluster}]}"
   done
 }; SECTIONS+=( create-clusters )
+
+# The node stays NotReady (so nothing schedules, ArgoCD included) until kindnet
+# writes its CNI config. kindnetd <= v20260820 lists nodes before its informer
+# has synced, sees none, and only writes the file on its next 10s tick. Write
+# the same config as soon as the node has a PodCIDR; kindnet later rewrites it
+# with identical content. Drop this once kind ships a kindnetd image with
+# kubernetes-sigs/kind@0d30ab9b (wait for node informer cache sync).
+seed-kindnet-cni() {
+  docker exec "${1}-control-plane" bash -c '
+    conf=/etc/cni/net.d/10-kindnet.conflist
+    [[ -e "${conf}" ]] && exit 0
+    kc() { kubectl --kubeconfig /etc/kubernetes/admin.conf "$@"; }
+    for _ in $(seq 300); do
+      cidr=$(kc get node "$(hostname)" -o jsonpath="{.spec.podCIDR}" 2>/dev/null) || true
+      [[ -n "${cidr}" ]] && break
+      sleep 0.2
+    done
+    [[ -n "${cidr}" ]] || { echo "no PodCIDR on $(hostname)" >&2; exit 1; }
+    cat > "${conf}.temp" <<- EOF
+	{"cniVersion":"0.3.1","name":"kindnet","plugins":[
+	  {"type":"ptp","ipMasq":false,"mtu":$(cat /sys/class/net/eth0/mtu),
+	   "ipam":{"type":"host-local","dataDir":"/run/cni-ipam-state",
+	           "routes":[{"dst":"0.0.0.0/0"}],"ranges":[[{"subnet":"${cidr}"}]]}},
+	  {"type":"portmap","capabilities":{"portMappings":true}}]}
+	EOF
+    mv "${conf}.temp" "${conf}"
+  '
+}
 
 #------------------------------------------------------------------------------
 # [i] Add the registries to containerd
@@ -835,7 +864,7 @@ grafana-git-sync() {
 	  type: github
 	  github:
 	    url: https://github.com/h0tbird/meshlab
-	    branch: master
+	    branch: main
 	    path: grafana/
 	    generateDashboardPreviews: true
 	  sync:

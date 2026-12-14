@@ -1,11 +1,4 @@
----
-apiVersion: argoproj.io/v1alpha1
-kind: WorkflowTemplate
-metadata:
-  name: populate-vault
-spec:
-  entrypoint: populate-vault
-  templates:
+{{- define "bootstrap.populate-vault" }}
   - name: populate-vault
     inputs:
       parameters:
@@ -103,3 +96,4 @@ spec:
                     secretID: ${SECRET_ID_B64}
         EOF
         )"
+{{- end }}

@@ -9,8 +9,8 @@ for anything else.
 
 ## What lives in it
 
-The `populate-vault` `WorkflowTemplate`
-(`charts/wftemplates/templates/populate-vault.yaml`) bootstraps it as a DAG root
+The `populate-vault` task
+(`charts/bootstrap/templates/_populate-vault.tpl`) bootstraps it as a DAG root
 of the [bootstrap workflow](./argo-workflows.md):
 
 1. Enables a PKI secrets engine at `mesh/` with a max lease TTL of `87600h`

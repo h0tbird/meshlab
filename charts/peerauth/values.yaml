@@ -1,0 +1,4 @@
+---
+# Mesh-wide mTLS mode: STRICT, PERMISSIVE or DISABLE.
+# Set by the istio-peerauth ApplicationSet from charts/istio mtlsMode.
+mtlsMode: STRICT

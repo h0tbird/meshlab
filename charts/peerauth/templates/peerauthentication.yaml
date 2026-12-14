@@ -1,0 +1,11 @@
+---
+# A selector-less PeerAuthentication named "default" in the root namespace
+# (istio-system) applies to every workload in the mesh, sidecar and ambient.
+apiVersion: security.istio.io/v1
+kind: PeerAuthentication
+metadata:
+  name: default
+  namespace: istio-system
+spec:
+  mtls:
+    mode: {{ .Values.mtlsMode }}

@@ -12,6 +12,11 @@ networkMode: multi
 # Overridden at deploy time by `MODE=... bin/meshlab`.
 dataplaneMode: ambient
 
+# Mesh-wide mTLS mode enforced by the istio-peerauth ApplicationSet:
+#   STRICT     - only Istio mTLS (sidecar) or HBONE (ambient) is accepted.
+#   PERMISSIVE - plaintext is accepted too (Istio's default without a policy).
+mtlsMode: STRICT
+
 # Optional image overrides, independent of chartVersion. Empty hub/tag use
 # upstream defaults. The image tag is <tag>-<variant> when variant is nonempty.
 imageHub: ""

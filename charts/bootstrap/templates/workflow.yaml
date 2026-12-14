@@ -113,6 +113,14 @@ spec:
           parameters:
           - name: selectors
             value: name=istio-nsgw
+      # Needs istiod: its webhook validates PeerAuthentication.
+      - name: istio-peerauth
+        dependencies: [istio-istiod]
+        template: argocd-sync-and-wait
+        arguments:
+          parameters:
+          - name: selectors
+            value: name=istio-peerauth
 {{- if eq .Values.dataplaneMode "ambient" }}
       - name: istio-ztunnel
         dependencies: [istio-istiod]

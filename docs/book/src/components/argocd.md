@@ -40,6 +40,7 @@ argocd app sync -l name=istio-cni --async
 argocd app sync -l name=istio-istiod --async
 argocd app sync -l name=istio-ztunnel --async
 argocd app sync -l name=istio-nsgw --async
+argocd app sync -l name=istio-peerauth --async
 argocd app sync -l name=istio-ewgw --async   # multi-network mode only
 ```
 

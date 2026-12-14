@@ -19,6 +19,7 @@ All from the official charts at
 | `istio-nsgw` | `gateway` | North-south (ingress) gateway, with a custom bootstrap from `conf/istio`. |
 | `istio-ewgw` | `charts/ewgw` (local) | East-west gateways, **`--network-mode multi` only**. The sidecar gateway (TLS 15443) is always deployed; the ambient one (HBONE 15008) only with `MODE=ambient`. |
 | `istio-issuers` | `charts/issuers` (local) | See [cert-manager](./cert-manager.md). |
+| `istio-peerauth` | `charts/peerauth` (local) | Mesh-wide `PeerAuthentication`, see [mTLS](#mtls). |
 
 istiod is deployed with the revision derived from the version (dots replaced by
 dashes, e.g. `1-31-0-alpha-2`) and the revision tags `stable`, `canary` and
@@ -52,6 +53,24 @@ A few notable `pilot.env` settings:
 supports the sidecar east-west gateway's TLS/PASSTHROUGH listener without it.
 Enabling it also watches UDPRoute `v1alpha2`, which Gateway API 1.6.1 no longer
 serves, preventing istiod from becoming ready.
+
+## mTLS
+
+`charts/peerauth` installs a selector-less `PeerAuthentication` named `default`
+in the root namespace (`istio-system`) of every workload cluster, so the whole
+mesh, sidecar and ambient, runs in **`STRICT`** mode: workloads only accept
+Istio mTLS (sidecars) or HBONE (ztunnel), and plaintext from outside the mesh
+is rejected. The mode comes from `mtlsMode` in `charts/istio/values.yaml`; set
+it to `PERMISSIVE` to accept plaintext again.
+
+Telemetry scrapes are unaffected: the collectors only target the Envoy and
+ztunnel stats ports (`15020`/`15014`), which are not subject to
+`PeerAuthentication`.
+
+Check the effective policy:
+```console
+k --context kind-pasta-1 get peerauthentication -A
+```
 
 ## Gateways
 

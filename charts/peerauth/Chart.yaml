@@ -1,0 +1,5 @@
+apiVersion: v2
+name: peerauth
+description: Mesh-wide Istio PeerAuthentication
+type: application
+version: 0.1.0

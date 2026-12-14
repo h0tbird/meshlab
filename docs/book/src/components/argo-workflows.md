@@ -44,6 +44,7 @@ graph TD
   istio-issuers --> istio-istiod
   istio-istiod --> istio-ztunnel
   istio-istiod --> istio-nsgw
+  istio-istiod --> istio-peerauth
   istio-istiod --> istio-ewgw
 ```
 

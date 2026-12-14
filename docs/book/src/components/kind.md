@@ -23,7 +23,8 @@ to `<cell>.local`, which is why istiod is configured with a matching
 
 All node containers are attached to the Docker `kind` network, together with
 the [zot](./pull-through.md) cache and the `kindccm`
-[load balancer](./load-balancers.md) containers.
+[load balancer](./load-balancers.md) containers. The `kind-network` section
+reports whether it created or reused this network and lists its Docker subnets.
 
 ## Everyday commands
 

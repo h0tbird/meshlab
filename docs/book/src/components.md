@@ -17,10 +17,10 @@ independent sections run in parallel.
 | `setup-coredns` | Rewrites the [CoreDNS](./components/coredns.md) Corefile for the `<cell>.local` zone and forwards `demo.lab`. |
 | `setup-argocd` | Installs [Argo CD](./components/argocd.md) on the manager cluster. |
 | `register-argocd-clusters` | Registers every cluster in Argo CD with `name` and `cell` labels used by the `ApplicationSet` generators. |
-| `install-applicationsets` | Renders `charts/*` and applies the `ApplicationSet`s and `WorkflowTemplate`s. |
+| `install-applicationsets` | Renders the component charts and applies the `ApplicationSet`s. |
 | `setup-argowf` | Installs [Argo Workflows](./components/argo-workflows.md) on the manager cluster. |
 | `kiali-secrets` | Creates the Kiali remote-cluster secrets. |
-| `bootstrap-dag` | Submits the Workflow that syncs every `ApplicationSet` in dependency order. |
+| `bootstrap-dag` | Renders `charts/bootstrap` and submits the Workflow that syncs every `ApplicationSet` in dependency order. |
 | `istio-endpoint-discovery` | Exchanges `istioctl create-remote-secret` credentials between the clusters of a cell. |
 | `grafana-git-sync` | Optional; wires Grafana to the dashboards in the repo (needs `GITHUB_TOKEN`). |
 | `tilt-up` | Starts one [Tilt](./development.md) instance per workload cluster. |

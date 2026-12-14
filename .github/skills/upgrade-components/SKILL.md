@@ -12,7 +12,7 @@ This skill helps upgrade the versions of all meshlab infrastructure components d
 - `charts/istio/templates/applicationsets/*.yaml` - the `repoURL` each Istio
   ApplicationSet pulls charts from (see "Istio chart repository" below)
 - `hack/Dockerfile.toolbox` - Vault CLI baked into the toolbox image used by the
-  `populate-vault` WorkflowTemplate. Check it against
+  `populate-vault` task in `charts/bootstrap/templates/_populate-vault.tpl`. Check it against
   https://api.releases.hashicorp.com/v1/releases/vault?limit=20 (ignore `+ent`
   builds). Bumping the `ARG VERSION` only takes effect once the image is
   rebuilt and pushed with `make toolbox REGISTRY=ghcr.io/h0tbird`, since the

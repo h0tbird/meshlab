@@ -1,18 +1,4 @@
----
-apiVersion: argoproj.io/v1alpha1
-kind: WorkflowTemplate
-metadata:
-  name: argocd-sync-and-wait
-  annotations:
-    workflows.argoproj.io/description: >-
-      This task syncs (deploys) an Argo CD application and waits for it to be healthy.
-      To do so, it requires the address of the Argo CD server and some form of
-      authentication either a username/password or an authentication token.
-    workflows.argoproj.io/tags: argocd
-    workflows.argoproj.io/version: '>= 2.9.0'
-spec:
-  entrypoint: argocd-sync-and-wait
-  templates:
+{{- define "bootstrap.argocd-sync-and-wait" }}
   - name: argocd-sync-and-wait
     retryStrategy:
       limit: "2"
@@ -98,3 +84,4 @@ spec:
         # restores the original ordering while keeping the syncs parallel.
         argocd app wait {{`{{inputs.parameters.application-name}}`}} --operation $(selectors)
         argocd app wait {{`{{inputs.parameters.application-name}}`}} --health $(selectors)
+{{- end }}

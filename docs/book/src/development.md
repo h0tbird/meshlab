@@ -77,7 +77,7 @@ sync shows up as a diff in the Argo CD UI.
 
 ```console
 make help                                                     # list the targets
-make toolbox    REGISTRY=ghcr.io/<you>                        # image used by the Vault WorkflowTemplate
+make toolbox    REGISTRY=ghcr.io/<you>                        # image used by the Vault bootstrap task
 make istio-images ISTIO_HUB=ghcr.io/<you> ISTIO_TAG=<tag>     # push patched Istio images
 make istio-charts HUB=ghcr.io/<you> VERSION=<version>
 make istio-labels
@@ -103,7 +103,7 @@ the top of `bin/meshlab`, and CLI tool versions live in
 stable releases and bumps them.
 
 Keep the Argo CD CLI version in
-`charts/wftemplates/templates/argocd-sync-and-wait.yaml` in sync with the
+`charts/bootstrap/templates/_argocd-sync-and-wait.tpl` in sync with the
 devcontainer, and update the Vault CLI in `hack/Dockerfile.toolbox` alongside
 the devcontainer's Vault CLI. Rebuild and push the toolbox image with
 `make toolbox REGISTRY=ghcr.io/<you>` for the workflow to use the new version.

@@ -30,7 +30,7 @@ help: ## Display this help.
 ##@ Development Targets
 
 #------------------------------------------------------------------------------
-# Toolbox image used by WorkflowTemplates, e.g. to populate Vault.
+# Toolbox image used by the bootstrap Workflow to populate Vault.
 #  make toolbox REGISTRY=ghcr.io/h0tbird
 #------------------------------------------------------------------------------
 

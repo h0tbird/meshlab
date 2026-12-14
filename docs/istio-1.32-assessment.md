@@ -105,7 +105,7 @@ This investigation left the recreated gateway topology unchanged.
 
 The [bootstrap DAG](../bin/meshlab) makes `istio-istiod` depend on both
 `istio-base` and `istio-issuers`. The referenced
-[sync workflow](../charts/wftemplates/templates/argocd-sync-and-wait.yaml) waits
+[sync task](../charts/bootstrap/templates/_argocd-sync-and-wait.tpl) waits
 for application health. In the observed recreation, the pasta-1 CA Certificate
 was Ready at 11:08:05 UTC and the istiod Deployment was created at 11:08:13 UTC.
 

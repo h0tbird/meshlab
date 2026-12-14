@@ -69,12 +69,26 @@ cleanup() {
 }
 
 #------------------------------------------------------------------------------
-# [i] cloud-provider-kind
+# [i] kind-network
 #------------------------------------------------------------------------------
 
 kind-network() {
-  docker network ls | grep ' kind ' >/dev/null || docker network create kind
+  blue "───[ Docker network (kind) ]────────────────────────────────────────────"
+
+  local existing action=Reusing
+  existing=$(docker network ls --filter 'name=^kind$' --format '{{.Name}}') || return
+  if [[ -z "${existing}" ]]; then
+    docker network create kind >/dev/null || return
+    action=Created
+  fi
+
+  docker network inspect kind --format \
+    "${action} Docker network {{.Name}}{{with .IPAM.Config}} (subnets:{{range .}} {{.Subnet}}{{end}}){{end}}"
 }; SECTIONS+=( kind-network )
+
+#------------------------------------------------------------------------------
+# [i] cloud-provider-kind
+#------------------------------------------------------------------------------
 
 cloud-provider-kind() {
   blue "───[ cloud-provider-kind ]──────────────────────────────────────────────"
